@@ -110,7 +110,11 @@ void displayMain(Inventory *inventory, int select) {
             mvprintw(MARGIN + i*2 + 7, MARGIN, "%s", menu[i]);
         }
     }
-    
+
+    attron(A_ITALIC);
+    mvprintw(MARGIN+y/9-2, (x/4), "\"%s\"", quotes[randomQuote]);
+    attroff(A_ITALIC);
+
     attron(COLOR_PAIR(2));
     mvprintw(hotbar_y, 0, "Use arrow keys to navigate the menu. Press 'e' to select.");
     attroff(COLOR_PAIR(2));
@@ -348,7 +352,7 @@ void displayTrade() {
                 break;
             case 'b':
                 if (player.cash < ores[selected].value*amount) snprintf(message, sizeof(message), "You need %d$ more to buy this!", ores[selected].value*amount+player.cash);
-                else if (stock[selected] < amount) snprintf(message, sizeof(message), "You can't buy more than what the market has!", ores[selected].value*amount-player.cash);
+                else if (stock[selected] < amount) snprintf(message, sizeof(message), "You can't buy more than what the market has!");
                 else {
                     player.cash -= ores[selected].value*amount;
                     player.resources[selected] += amount;
@@ -397,19 +401,19 @@ void meetQuota() {
     }
     else {
         player.reason=0;
-        gameOver();
+        gameOver(0);
     }
 };
 
 //check if in debt
 void checkDebt() {
-    if (player.cash < -1*player.population*5*player.multiplier[3]) {
-        gameOver();
+    if (player.cash <= -1*player.population*5*player.multiplier[2]) {
+        gameOver(1);
     };
 };
 
 //game over menu
-void gameOver() {
+void gameOver(int reason) {
     int ch;
     int x, y;
 
@@ -428,7 +432,7 @@ void gameOver() {
         attron(COLOR_PAIR(1)); mvprintw(y/3+7, (x/2), "%d", player.score); attroff(COLOR_PAIR(1));
 
         attron(COLOR_PAIR(2));
-        mvprintw(y/3+9, (x/3), "%s", reasons[player.reason]);
+        mvprintw(y/3+9, (x/3), "%s", reasons[reason]);
         attroff(COLOR_PAIR(2));
 
         mvprintw(y/3+12, (x/2)-11, "Press 's' to Restart");
@@ -484,9 +488,11 @@ void endDay() {
             player.day++;
             player.cash += (player.income-player.expenses);
             player.fuel = player.maxfuel;
+            randomQuote = rand() % QAMT;
             refreshStock();
             meetQuota();
             sellValue();
+            checkDebt();
             break;
         }
     }
@@ -567,6 +573,7 @@ void reloadMultiplier() {
                         ;
     
     player.multiplier[0] = 1 + (1*player.upgrades[5]);
+    player.multiplier[2] = 1 + (1*player.upgrades[3]);
 
 };
 
