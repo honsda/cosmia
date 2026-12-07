@@ -227,6 +227,20 @@ const char menu[][20] = {
     "HELP"
 };
 
+const int QAMT = 8;
+const char quotes[][60] = {
+    "The space is sure vast...",
+    "I wonder if we are really the only sentient creatures",
+    "What if... there's life out there..",
+    "Sure is a great day to be alive",
+    "Man, I hope I can go home to Earth",
+    "The universe never quit to amaze me",
+    "That one supernova looks mesmerizing...",
+    "That supernova looks horrifying, imagine if it reaches us",
+    "A comet passes by..."
+};
+
+int randomQuote = 0;
 double sellStockV = 0.5;
 
 ActiveEvent active_event = { .event_id = -1, .days_remaining = 0 };
